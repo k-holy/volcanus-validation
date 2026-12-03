@@ -8,6 +8,7 @@
 
 namespace Volcanus\Validation\Test\Checker;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Volcanus\Validation\Checker\MinValueChecker;
 use Volcanus\Validation\Exception\CheckerException\InvalidValueException;
@@ -66,6 +67,29 @@ class MinValueCheckerTest extends TestCase
         $checker = $this->checker;
         $checker->setOption('min', 1);
         $checker('-1');
+    }
+
+
+    #[DataProvider('provideFractionalValuesLessThanMin')]
+    public function testRaiseMinValueExceptionWhenFractionalValueIsLessThanIntMin(string $value, int|string $min)
+    {
+        $this->expectException(MinValueException::class);
+        $this->checker->check($value, ['min' => $min]);
+    }
+
+    public static function provideFractionalValuesLessThanMin(): array
+    {
+        return [
+            ['0.5', 1],
+            ['9.1', '10'],
+            ['-1.5', -1],
+        ];
+    }
+
+    public function testFractionalValueIsOk()
+    {
+        $this->assertTrue($this->checker->check('1.5', ['min' => 1]));
+        $this->assertTrue($this->checker->check('-0.5', ['min' => -1]));
     }
 
 }

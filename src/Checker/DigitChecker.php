@@ -43,7 +43,7 @@ class DigitChecker extends AbstractChecker
      */
     public function check(mixed $value, array $options = []): bool
     {
-        $stringValue = (string)$value;
+        $stringValue = Util::toString($value);
         if (!ctype_digit($stringValue)) {
             throw new DigitException(
                 'The value contains characters other than the numeric.');

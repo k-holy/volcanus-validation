@@ -43,7 +43,7 @@ class GraphChecker extends AbstractChecker
      */
     public function check(mixed $value, array $options = []): bool
     {
-        $stringValue = (string)$value;
+        $stringValue = Util::toString($value);
         if (!ctype_graph($stringValue)) {
             throw new GraphException(
                 'The value contains characters that cannot be displayed.');

@@ -104,7 +104,7 @@ Contextクラスはチェック対象のオブジェクトまたは配列を保�
         'id'   => 0,
         'name' => '',
     ]);
-    $validation->registerChecker('int', function($value, $options = [])) {
+    $validation->registerChecker('int', function($value, $options = []) {
         if (!ctype_digit(strval($value)) ||
             strcmp(strval($value), sprintf('%d', $value)) !== 0
         ) {
@@ -127,4 +127,11 @@ Contextクラスはチェック対象のオブジェクトまたは配列を保�
 ```
 ## 対応環境
 
-* PHP 8.1以降
+* PHP 8.3以降（8.3 / 8.4 / 8.5 で動作確認）
+* mbstring拡張, ctype拡張
+
+## 注意点
+
+* メールアドレス (email) と URI (uri) のチェッカーは、改行などの制御文字を含む値を妥当ではないと判定します（3.2.0 以降）。
+  検証済みの値をメールヘッダやリダイレクト先に使う場合でも、ヘッダインジェクションの原因になる値は受け付けません。
+* uri チェッカーの acceptScheme を null にすると、javascript: などあらゆるスキームを受け付けます。リンクやリダイレクト先に使う値は、許可するスキームを指定してください。

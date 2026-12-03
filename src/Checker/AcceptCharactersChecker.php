@@ -49,7 +49,8 @@ class AcceptCharactersChecker extends AbstractChecker
             throw new \InvalidArgumentException(
                 'The parameter "acceptCharacters" is not specified.');
         }
-        if (strspn($value, $acceptCharacters) !== strlen($value)) {
+        $stringValue = Util::toString($value);
+        if (strspn($stringValue, $acceptCharacters) !== strlen($stringValue)) {
             throw new AcceptCharactersException(
                 'The value contains characters other than the specified character.');
         }

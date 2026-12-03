@@ -67,4 +67,10 @@ class AcceptCharactersCheckerTest extends TestCase
         $this->checker->check('A1+=B2-@C3{}');
     }
 
+
+    public function testCheckIntValue()
+    {
+        $this->assertTrue($this->checker->check(123, ['acceptCharacters' => '0123456789']));
+    }
+
 }

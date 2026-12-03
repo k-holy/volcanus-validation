@@ -8,6 +8,8 @@
 
 namespace Volcanus\Validation\Test;
 
+use Volcanus\Validation\Exception\CheckerException\MaxLengthException;
+use Volcanus\Validation\Exception\CheckerException\InvalidValueException;
 use PHPUnit\Framework\TestCase;
 use Volcanus\Validation\Util;
 
@@ -84,5 +86,40 @@ class UtilTest extends TestCase
         $this->assertEquals(26, $values[3][1][1][0]);
     }
 
+
+
+    public function testToString()
+    {
+        $this->assertSame('abc', Util::toString('abc'));
+        $this->assertSame('', Util::toString(null));
+        $this->assertSame('123', Util::toString(123));
+        $this->assertSame('1.5', Util::toString(1.5));
+        $this->assertSame('1', Util::toString(true));
+        $this->assertSame('NAN', Util::toString(NAN));
+        $this->assertSame('INF', Util::toString(INF));
+        $this->assertSame('-INF', Util::toString(-INF));
+    }
+
+    public function testToStringRaiseInvalidValueExceptionWhenValueIsArray()
+    {
+        $this->expectException(InvalidValueException::class);
+        Util::toString(['a']);
+    }
+
+    public function testToStringRaiseInvalidValueExceptionWhenValueIsNotStringable()
+    {
+        $this->expectException(InvalidValueException::class);
+        Util::toString(new \stdClass());
+    }
+
+    public function testCheckMaxLengthMessage()
+    {
+        try {
+            Util::checkMaxLength('abcd', 3, 'B');
+            $this->fail('MaxLengthException was not thrown.');
+        } catch (MaxLengthException $e) {
+            $this->assertStringContainsString('greater than', $e->getMessage());
+        }
+    }
 
 }

@@ -74,17 +74,19 @@ class MaxValueChecker extends AbstractChecker
             }
         }
 
-        $stringValue = (string)$value;
-        if (is_float($options['max'])) {
-            if (floatval($stringValue) > $options['max']) {
-                throw new MaxValueException(
-                    sprintf('The value "%s" is greater than maximum value "%d".', $stringValue, $options['max']));
-            }
-        } else {
-            if (intval($stringValue) > intval($options['max'])) {
-                throw new MaxValueException(
-                    sprintf('The value "%s" is greater than maximum value "%d".', $stringValue, $options['max']));
-            }
+        $stringValue = Util::toString($value);
+        $boundValue = $options['max'];
+        // 値と上限値がともに整数の場合のみ整数として比較し、それ以外は小数として比較する
+        // (整数に切り捨ててから比較すると "1.5" が 上限値 1 を超えていても検出できないため)
+        $isIntValue = preg_match('/\A[+-]?\d+\z/', $stringValue) === 1;
+        $isIntBound = is_int($boundValue)
+            || (is_string($boundValue) && preg_match('/\A[+-]?\d+\z/', $boundValue) === 1);
+        $exceeded = ($isIntValue && $isIntBound)
+            ? intval($stringValue) > intval($boundValue)
+            : floatval($stringValue) > floatval($boundValue);
+        if ($exceeded) {
+            throw new MaxValueException(
+                sprintf('The value "%s" is greater than maximum value "%s".', $stringValue, Util::toString($boundValue)));
         }
         return true;
     }

@@ -47,7 +47,7 @@ class PostcodeChecker extends AbstractChecker
         $options = Util::mergeOptions($this->options, $options);
 
         $locale = $options['locale'];
-        $stringValue = (string)$value;
+        $stringValue = Util::toString($value);
         switch ($locale) {
             case 'jp':
             default:
