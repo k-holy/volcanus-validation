@@ -43,7 +43,7 @@ class AlphaChecker extends AbstractChecker
      */
     public function check(mixed $value, array $options = []): bool
     {
-        $stringValue = (string)$value;
+        $stringValue = Util::toString($value);
         if (!ctype_alpha($stringValue)) {
             throw new AlphaException(
                 'The value contains characters other than the alphabet.');

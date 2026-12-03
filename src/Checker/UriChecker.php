@@ -67,7 +67,13 @@ class UriChecker extends AbstractChecker
         $options = Util::mergeOptions($this->options, $options);
 
         $acceptSchemes = $options['acceptScheme'];
-        $stringValue = (string)$value;
+        $stringValue = Util::toString($value);
+
+        // 改行等の制御文字を含む値はヘッダインジェクションの原因となるため受け付けない
+        if (preg_match('/[\x00-\x1F\x7F]/', $stringValue)) {
+            throw new UriException(
+                'The value contains control characters.');
+        }
 
         if (!preg_match(self::$uriPattern, $stringValue, $matches)) {
             throw new UriException(

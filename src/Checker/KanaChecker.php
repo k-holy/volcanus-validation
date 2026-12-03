@@ -53,7 +53,7 @@ class KanaChecker extends AbstractChecker
         $encoding = $options['encoding'];
         $acceptSign = $options['acceptSign'];
         $acceptSpace = $options['acceptSpace'];
-        $stringValue = (string)$value;
+        $stringValue = Util::toString($value);
 
         $validationEncoding = 'UTF-8';
         if (!isset($encoding)) {

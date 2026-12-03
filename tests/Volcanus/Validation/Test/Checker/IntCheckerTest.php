@@ -103,4 +103,22 @@ class IntCheckerTest extends TestCase
         $checker('-1');
     }
 
+
+    public function testRaiseIntExceptionWhenValueIsFloatWithFraction()
+    {
+        $this->expectException(IntException::class);
+        $this->checker->check(1.5);
+    }
+
+    public function testFloatWithoutFractionIsOk()
+    {
+        $this->assertTrue($this->checker->check(2.0));
+    }
+
+    public function testRaiseIntExceptionWhenValueIsNan()
+    {
+        $this->expectException(IntException::class);
+        $this->checker->check(NAN);
+    }
+
 }

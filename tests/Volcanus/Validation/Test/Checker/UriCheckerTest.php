@@ -8,6 +8,7 @@
 
 namespace Volcanus\Validation\Test\Checker;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Volcanus\Validation\Checker\UriChecker;
 use Volcanus\Validation\Exception\CheckerException\UriException;
@@ -59,6 +60,24 @@ class UriCheckerTest extends TestCase
         $checker = $this->checker;
         $checker->setOption('acceptScheme', 'http,https');
         $checker('ftp://www.example.com/');
+    }
+
+
+    #[DataProvider('provideValuesContainControlCharacters')]
+    public function testRaiseUriExceptionWhenValueContainsControlCharacters(string $value)
+    {
+        $this->expectException(UriException::class);
+        $this->checker->check($value);
+    }
+
+    public static function provideValuesContainControlCharacters(): array
+    {
+        return [
+            ["http://example.com/\r\nSet-Cookie: a=b"],
+            ["http://example.com/\n"],
+            ["http://example.com/\0"],
+            ["http://example.com/\t"],
+        ];
     }
 
 }

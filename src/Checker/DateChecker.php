@@ -71,7 +71,7 @@ class DateChecker extends AbstractChecker
         $pattern = $options['pattern'];
         $order = $options['order'];
 
-        $stringValue = (string)$value;
+        $stringValue = Util::toString($value);
         $parsed = $this->parseDate($stringValue, $pattern, $order);
         if (false === $parsed) {
             throw new DateException(
