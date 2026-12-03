@@ -60,7 +60,7 @@ class ChoiceChecker extends AbstractChecker
                 'The parameter "choices" is not valid Array/Traversable.');
         }
 
-        $stringValue = (string)$value;
+        $stringValue = Util::toString($value);
 
         $found = false;
         foreach ($choices as $choice) {

@@ -8,6 +8,7 @@
 
 namespace Volcanus\Validation\Test\Checker;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Volcanus\Validation\Checker\MaxValueChecker;
 use Volcanus\Validation\Exception\CheckerException\InvalidValueException;
@@ -66,6 +67,31 @@ class MaxValueCheckerTest extends TestCase
         $checker = $this->checker;
         $checker->setOption('max', -1);
         $checker('1');
+    }
+
+
+    #[DataProvider('provideFractionalValuesGreaterThanMax')]
+    public function testRaiseMaxValueExceptionWhenFractionalValueIsGreaterThanIntMax(string $value, int|string $max)
+    {
+        $this->expectException(MaxValueException::class);
+        $checker = new MaxValueChecker();
+        $checker->check($value, ['max' => $max]);
+    }
+
+    public static function provideFractionalValuesGreaterThanMax(): array
+    {
+        return [
+            ['1.5', 1],
+            ['10.9', '10'],
+            ['-0.5', -1],
+        ];
+    }
+
+    public function testFractionalValueIsOk()
+    {
+        $checker = new MaxValueChecker();
+        $this->assertTrue($checker->check('0.5', ['max' => 1]));
+        $this->assertTrue($checker->check('1.5', ['max' => 1.5]));
     }
 
 }

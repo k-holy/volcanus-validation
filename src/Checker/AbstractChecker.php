@@ -79,7 +79,7 @@ abstract class AbstractChecker implements Checker
                 return false;
             }
         } elseif (is_scalar($value)) {
-            if (strlen($value) === 0) {
+            if (strlen(Util::toString($value)) === 0) {
                 return false;
             }
         }

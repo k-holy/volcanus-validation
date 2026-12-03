@@ -49,7 +49,13 @@ class EmailChecker extends AbstractChecker
         $options = Util::mergeOptions($this->options, $options);
 
         $allowDotEndOfLocalPart = $options['allowDotEndOfLocalPart'];
-        $stringValue = (string)$value;
+        $stringValue = Util::toString($value);
+        // 改行等の制御文字を含む値はメールヘッダインジェクションの原因となるため受け付けない
+        if (preg_match('/[\x00-\x08\x0A-\x1F\x7F]/', $stringValue)) {
+            throw new EmailException(
+                'The value contains control characters.',
+                EmailException::INVALID_FORMAT);
+        }
         // name-addr 形式の場合は add-spec のみ切り出して検証する
         $valid = preg_match('/\A[^,<>]+<([^,<>]+)>\s*\z/', $stringValue, $matches)
             ? self::validateAddrSpec(trim($matches[1]), $allowDotEndOfLocalPart)
@@ -72,7 +78,7 @@ class EmailChecker extends AbstractChecker
      */
     public static function validateAddrSpec(mixed $value, bool $allowDotEndOfLocalPart = false): bool
     {
-        $stringValue = (string)$value;
+        $stringValue = Util::toString($value);
         $separatorPosition = strrpos($stringValue, '@');
         $localPart = substr($stringValue, 0, $separatorPosition);
         $domain = substr($stringValue, $separatorPosition + 1);
@@ -104,7 +110,7 @@ class EmailChecker extends AbstractChecker
      */
     public static function validateLocalPart(mixed $value, bool $allowDotEndOfLocalPart = false): bool
     {
-        $stringValue = (string)$value;
+        $stringValue = Util::toString($value);
         $pattern = (!$allowDotEndOfLocalPart)
             ? '(?:[-!#-\'*+\/-9=?A-Z^-~]+(?:\.[-!#-\'*+\/-9=?A-Z^-~]+)*|"(?:[!#-\[\]-~]|\\\\[\x09 -~])*")'
             : '(?:[-!#-\'*+\/-9=?A-Z^-~]+(?:\.[-!#-\'*+\/-9=?A-Z^-~]+|\.)*|"(?:[!#-\[\]-~]|\\\\[\x09 -~]|\.)*")';
@@ -135,7 +141,7 @@ class EmailChecker extends AbstractChecker
      */
     public static function validateDomain(mixed $value): bool
     {
-        $stringValue = (string)$value;
+        $stringValue = Util::toString($value);
         $pattern = '[-!#-\'*+\/-9=?A-Z^-~]+(?:\.[-!#-\'*+\/-9=?A-Z^-~]+)*';
         if (!preg_match(sprintf('/\A%s\z/i', $pattern), $stringValue)) {
             throw new EmailException(

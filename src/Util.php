@@ -13,6 +13,7 @@ use Volcanus\Validation\Exception\CheckerException\MinLengthException;
 use Volcanus\Validation\Exception\CheckerException\InvalidEncodingException;
 use Volcanus\Validation\Exception\CheckerException\IntException;
 use Volcanus\Validation\Exception\CheckerException\FloatException;
+use Volcanus\Validation\Exception\CheckerException\InvalidValueException;
 
 /**
  * Util
@@ -95,7 +96,7 @@ class Util
      */
     public static function checkMinLength(mixed $value, int $length, string $mbLength, ?string $encoding = null): bool
     {
-        $stringValue = (string)$value;
+        $stringValue = self::toString($value);
         switch ($mbLength) {
             case Checker::LENGTH_CHARS:
                 $characterLength = (isset($encoding))
@@ -141,7 +142,7 @@ class Util
      */
     public static function checkMaxLength(mixed $value, int $length, string $mbLength, ?string $encoding = null): bool
     {
-        $stringValue = (string)$value;
+        $stringValue = self::toString($value);
         switch ($mbLength) {
             case Checker::LENGTH_WIDTH:
                 $characterLength = (isset($encoding))
@@ -167,7 +168,7 @@ class Util
         }
         if ($characterLength > $length) {
             throw new MaxLengthException(
-                sprintf('The %s of the characters "%d" is less than specified value "%d".',
+                sprintf('The %s of the characters "%d" is greater than specified value "%d".',
                     $mbLengthType, $characterLength, $length));
         }
         return true;
@@ -187,9 +188,14 @@ class Util
         } elseif (is_int($value)) {
             $stringValue = sprintf('%d', $value);
         } elseif (is_float($value)) {
+            // 小数部を持つ値や NAN/INF は整数として扱わない
+            if (!is_finite($value) || floor($value) !== $value) {
+                throw new IntException(
+                    'The value is not an integer.');
+            }
             $stringValue = sprintf('%.0f', $value);
         } else {
-            $stringValue = (string)$value;
+            $stringValue = self::toString($value);
         }
         if ($unsigned) {
             if (!preg_match('/\A(?:0|[1-9][0-9]*)\z/', $stringValue)) {
@@ -214,7 +220,7 @@ class Util
      */
     public static function checkFloat(mixed $value, bool $unsigned = false): bool
     {
-        $stringValue = (string)$value;
+        $stringValue = self::toString($value);
         if ($unsigned) {
             if (!preg_match('/\A\d+(?:\.\d+)?\z/', $stringValue)) {
                 throw new FloatException(
@@ -294,6 +300,39 @@ class Util
             }
         }
         return $return;
+    }
+
+
+    /**
+     * 検証対象の値を文字列に変換して返します。
+     * NAN/INF は文字列に変換すると PHP 8.5 で警告が発生するため、明示的に変換します。
+     *
+     * @param mixed $value 値
+     * @return string
+     * @throws InvalidValueException 文字列に変換できない値（配列やオブジェクト）の場合
+     */
+    public static function toString(mixed $value): string
+    {
+        if (is_string($value)) {
+            return $value;
+        }
+        if ($value === null) {
+            return '';
+        }
+        if (is_float($value)) {
+            if (is_nan($value)) {
+                return 'NAN';
+            }
+            if (is_infinite($value)) {
+                return ($value > 0) ? 'INF' : '-INF';
+            }
+            return (string)$value;
+        }
+        if (is_scalar($value) || $value instanceof \Stringable) {
+            return (string)$value;
+        }
+        throw new InvalidValueException(
+            sprintf('The value could not be converted to string. type:%s', get_debug_type($value)));
     }
 
 }

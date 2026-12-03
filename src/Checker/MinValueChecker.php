@@ -74,17 +74,19 @@ class MinValueChecker extends AbstractChecker
             }
         }
 
-        $stringValue = (string)$value;
-        if (is_float($options['min'])) {
-            if (floatval($stringValue) < $options['min']) {
-                throw new MinValueException(
-                    sprintf('The value "%s" is less than minimum value "%d".', $stringValue, $options['min']));
-            }
-        } else {
-            if (intval($stringValue) < intval($options['min'])) {
-                throw new MinValueException(
-                    sprintf('The value "%s" is less than minimum value "%d".', $stringValue, $options['min']));
-            }
+        $stringValue = Util::toString($value);
+        $boundValue = $options['min'];
+        // 値と下限値がともに整数の場合のみ整数として比較し、それ以外は小数として比較する
+        // (整数に切り捨ててから比較すると "1.5" が 下限値 1 を下回っていても検出できないため)
+        $isIntValue = preg_match('/\A[+-]?\d+\z/', $stringValue) === 1;
+        $isIntBound = is_int($boundValue)
+            || (is_string($boundValue) && preg_match('/\A[+-]?\d+\z/', $boundValue) === 1);
+        $exceeded = ($isIntValue && $isIntBound)
+            ? intval($stringValue) < intval($boundValue)
+            : floatval($stringValue) < floatval($boundValue);
+        if ($exceeded) {
+            throw new MinValueException(
+                sprintf('The value "%s" is less than minimum value "%s".', $stringValue, Util::toString($boundValue)));
         }
         return true;
     }

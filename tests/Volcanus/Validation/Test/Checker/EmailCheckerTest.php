@@ -8,6 +8,7 @@
 
 namespace Volcanus\Validation\Test\Checker;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Volcanus\Validation\Checker\EmailChecker;
 use Volcanus\Validation\Exception\CheckerException\EmailException;
@@ -137,6 +138,29 @@ class EmailCheckerTest extends TestCase
         $this->expectExceptionCode(EmailException::INVALID_LOCAL_PART);
         $checker = $this->checker;
         $checker('foo.@example.com');
+    }
+
+
+    #[DataProvider('provideValuesContainControlCharacters')]
+    public function testRaiseEmailExceptionWhenValueContainsControlCharacters(string $value)
+    {
+        $this->expectException(EmailException::class);
+        $this->checker->check($value);
+    }
+
+    public static function provideValuesContainControlCharacters(): array
+    {
+        return [
+            ["Foo\r\nBcc: evil@example.com <user@example.com>"],
+            ["Foo\nBcc: evil@example.com <user@example.com>"],
+            ["Foo\0 <user@example.com>"],
+            ["user@example.com\r\n"],
+        ];
+    }
+
+    public function testNameAddrWithTabIsOk()
+    {
+        $this->assertTrue($this->checker->check("Foo\tBar <user@example.com>"));
     }
 
 }

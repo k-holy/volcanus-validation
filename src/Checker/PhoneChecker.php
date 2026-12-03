@@ -47,7 +47,7 @@ class PhoneChecker extends AbstractChecker
         $options = Util::mergeOptions($this->options, $options);
 
         $locale = $options['locale'];
-        $stringValue = (string)$value;
+        $stringValue = Util::toString($value);
         switch ($locale) {
             case 'jp':
                 if (!preg_match('/\A(0[0-9]+)-([0-9]+)-([0-9]+)\z/', $stringValue)) {

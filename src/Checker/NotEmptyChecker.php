@@ -64,7 +64,7 @@ class NotEmptyChecker extends AbstractChecker
                     EmptyException::EMPTY_ARRAY);
             }
         } else {
-            $stringValue = (string)$value;
+            $stringValue = Util::toString($value);
             if (strlen($stringValue) === 0) {
                 throw new EmptyException(
                     'The string is 0 length.',
